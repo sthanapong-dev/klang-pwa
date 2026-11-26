@@ -1,0 +1,20 @@
+# Klung Stock (PWA). Talks to the backend of klang-server-v1 over the shared external
+# network `local-net` (klung-backend is attached to it), so start that stack first.
+#   docker compose up -d --build        → http://localhost:${PWA_EX_PORT:-3002}
+services:
+  pwa:
+    build:
+      context: .
+      args:
+        BACKEND_URL: ${BACKEND_URL:-http://klung-backend:8000}
+    image: klung-pwa:latest
+    container_name: klung-pwa
+    restart: unless-stopped
+    ports:
+      - "${PWA_EX_PORT:-3002}:3002"
+    networks:
+      - local-net
+
+networks:
+  local-net:
+    external: true

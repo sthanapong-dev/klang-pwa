@@ -1,0 +1,46 @@
+# Klung Stock (PWA)
+
+หน้าบ้านมือถือแบบง่ายสำหรับหน้างาน: **รับเข้า · เบิกออก · ดูยอดคงเหลือ** — ใช้ API เดียวกับ `klang-client` (backend `klang-server-v1`)
+
+Next.js 16 (App Router) + shadcn/ui (base-lyra, `@base-ui/react` — component และ theme คัดลอกจาก `klang-client`) + Tailwind 4 + TanStack Query + Zustand
+
+```bash
+bun install
+bun run dev          # http://localhost:3002  (rewrite /api → BACKEND_URL, ค่าเริ่มต้น http://localhost:9002)
+bun run lint
+bun run typecheck
+bun run build        # output: standalone
+bun run api:types    # สร้าง src/lib/api/schema.d.ts ใหม่จาก backend /doc
+```
+
+## Docker
+
+ต้องรัน stack ของ `klang-server-v1` ก่อน (container `klung-backend` อยู่ใน network `local-net`)
+
+```bash
+docker compose up -d --build     # http://localhost:3002
+```
+
+- `BACKEND_URL` ถูกฝังใน rewrite ตอน **build** (build arg, ค่าเริ่มต้น `http://klung-backend:8000`) — เปลี่ยน backend ต้อง build ใหม่
+- `PWA_EX_PORT` = พอร์ตบน host (ค่าเริ่มต้น 3002)
+
+## การทำงาน
+
+- **Login** ด้วยบัญชี Klung เดิม → access token อยู่ใน memory, refresh ด้วย httpOnly cookie (`/api/v1/auth/refresh`) ทุกครั้งที่เปิดแอป
+- **เวิร์คสเปซ**: มีอันเดียวเปิดเลย, หลายอันให้เลือก และจำไว้ในเครื่อง (`localStorage`) · request ธุรกิจไปที่ `/api/v1/workspaces/<ref>/...`
+- **รับเข้า (`IN`) / เบิกออก (`OUT`)**: สร้างแล้วยืนยันในครั้งเดียว (`POST /stock-movements` `confirm: true`, มี `Idempotency-Key`) — ต้องมีสิทธิ์ `stock_in.create` / `stock_out.create`
+  - เลือกที่เก็บ (จำค่าล่าสุดไว้; เบิกออกแสดงเฉพาะที่นับเป็นพร้อมใช้), รับจาก / ผู้เบิก, วัตถุประสงค์ (เบิก), เลขอ้างอิง, หมายเหตุ
+  - เพิ่มสินค้าด้วยการค้นหา, เครื่องสแกนบาร์โค้ด (พิมพ์แล้ว Enter) หรือกล้อง (`BarcodeDetector` — Chrome/Edge Android; iOS ยังไม่รองรับ ปุ่มจะซ่อน)
+  - เบิกออก: แสดงยอด ณ ที่เก็บนั้น เตือนเมื่อเกิน และแสดงยอดไม่พอจาก `INSUFFICIENT_STOCK` / error รายบรรทัดจาก `MOVEMENT_INVALID`
+- **ดูยอด**: `GET /stock-balances/summary` (ค้นหา/สแกน) → แตะดูยอดแยกตามที่เก็บ (`GET /stock-balances?item_id=`)
+- **PWA**: `src/app/manifest.ts` + `public/sw.js` (เขียนเอง, register เฉพาะ production) — หน้าเว็บ network-first (offline เปิดแอปได้ / `offline.html`), `/_next/static` cache-first, **`/api` ไม่ cache** · มีเวอร์ชันใหม่ขึ้นปุ่ม "อัปเดต" (เปลี่ยน `VERSION` ใน `sw.js` เมื่อแก้ไฟล์นั้น)
+
+## Deploy
+
+ต้องเป็น **HTTPS** (ติดตั้ง PWA และใช้กล้องได้เฉพาะ secure context) และให้ `/api/*` ผ่าน Next.js rewrite (หรือ reverse proxy ตัวเดียวกัน) เพื่อให้ cookie refresh เป็น first-party
+
+## ยังไม่ทำ
+
+- ทำงาน offline แล้วส่งทีหลัง (คิวใน IndexedDB + idempotency key)
+- แนบรูปใบส่งของผ่าน tus
+- เลือก lot (Phase 1 backend ยังไม่รับ `lot_id`) / โอนย้าย / ปรับยอด
