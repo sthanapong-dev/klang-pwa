@@ -31,7 +31,7 @@ export function WorkspaceList() {
                     router.push("/");
                   }}
                 >
-                  <Building2 className="size-5 text-[#003d67]" />
+                  <Building2 className="size-5 text-foreground" />
                   <span className="flex-1 font-medium">{o.name}</span>
                   {o.id === current?.id && <span className="text-xs text-muted-foreground">ใช้งานอยู่</span>}
                   <ChevronRight className="size-4 text-muted-foreground" />

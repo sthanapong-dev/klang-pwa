@@ -24,6 +24,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a one-time code to sign the PWA in
+         * @description klung-client calls this after signing in on a phone, then redirects to `<PWA>/auth/callback#code=<code>`. The PWA trades the code for its own session with `POST /auth/handoff/exchange`. Valid 60 seconds and works once. Not for accounts that must change their password.
+         */
+        post: operations["postApiV1AuthHandoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/handoff/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trade a handoff code for a new session (PWA)
+         * @description No sign-in needed. Opens a new session (its own refresh token, set as the httpOnly cookie like `POST /auth/login`). Fails when the code is wrong, used or expired, or the session that made it has ended.
+         */
+        post: operations["postApiV1AuthHandoffExchange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -2021,6 +2061,257 @@ export interface operations {
                         error: {
                             /** @enum {string} */
                             code: "TOO_MANY_LOGIN_ATTEMPTS" | "RATE_LIMITED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1AuthHandoff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    organization_ref?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            code: string;
+                            /** @description seconds */
+                            expires_in: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Account, membership or role is inactive, the user must change their password first, the token has no usable organization, or (writes) the package has expired — error.code: ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED | NO_ORGANIZATION | TENANT_UNAVAILABLE | SUBSCRIPTION_EXPIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED" | "NO_ORGANIZATION" | "TENANT_UNAVAILABLE" | "SUBSCRIPTION_EXPIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests (see Retry-After) — error.code: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1AuthHandoffExchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            /** @description JWT, send as `Authorization: Bearer <token>` */
+                            access_token: string;
+                            /** @description Also set as the httpOnly cookie `refresh_token` (path /api/v1/auth). Browser clients should rely on the cookie and not store this value. */
+                            refresh_token: string;
+                            /** @constant */
+                            token_type: "Bearer";
+                            /** @description Access token lifetime in seconds */
+                            expires_in: number;
+                            user: components["schemas"]["AuthUser"];
+                            /** @description Every workspace the account can open now (GET /workspaces also lists the ones being set up); its `ref` goes in the URL */
+                            organizations: components["schemas"]["OrganizationRef"][];
+                            /** @description The workspace to open, when it was given and the account can still open it */
+                            organization: components["schemas"]["OrganizationRef"] | null;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed, or the code is wrong / used / expired — error.code: VALIDATION_FAILED | HANDOFF_CODE_INVALID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "HANDOFF_CODE_INVALID";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Account is not active — error.code: ACCOUNT_DEACTIVATED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ACCOUNT_DEACTIVATED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests (see Retry-After) — error.code: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "RATE_LIMITED";
                         } & {
                             [key: string]: unknown;
                         };

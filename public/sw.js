@@ -2,10 +2,11 @@
 // - pages: network first, cached copy when offline (so the installed app still opens)
 // - /_next/static/*, icons: cache first (file names are hashed)
 // - /api/*: never cached — stock must be live
-const VERSION = "v1";
+// bump when this file or an icon / logo in public/ changes: the old caches are dropped on activate
+const VERSION = "v2";
 const PAGES = `klung-pages-${VERSION}`;
 const STATIC = `klung-static-${VERSION}`;
-const SHELL = ["/", "/in", "/out", "/stock", "/offline.html"];
+const SHELL = ["/", "/in", "/out", "/stock", "/offline.html", "/logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PAGES).then((c) => c.addAll(SHELL).catch(() => undefined)));

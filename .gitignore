@@ -46,3 +46,6 @@ next-env.d.ts
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
+
+# copied from node_modules by `bun run zxing:wasm` (predev / prebuild)
+/public/zxing_reader.wasm

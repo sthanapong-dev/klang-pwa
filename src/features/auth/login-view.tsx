@@ -1,58 +1,37 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { LogIn } from "lucide-react";
 import { ErrorAlert } from "@/components/error-alert";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
-import { api } from "@/lib/api/client";
-import type { TokenResponse } from "@/lib/api/types";
-import { useAuthStore } from "@/stores/auth";
+import { CLIENT_SIGN_IN_URL } from "@/lib/handoff";
+import { cn } from "@/lib/utils";
 
-export function LoginView() {
-  const setSession = useAuthStore((s) => s.setSession);
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const login = useMutation({
-    mutationFn: () => api<TokenResponse>("/auth/login", { method: "POST", body: { identifier: identifier.trim(), password }, auth: false }),
-    onSuccess: (data) => setSession(data.access_token, data.organizations),
-  });
+// This app has no sign-in form: the account signs in on klang-client, which hands the session
+// over to /auth/callback (see lib/handoff.ts). Signed out here → go there.
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (identifier.trim() && password) login.mutate();
-  };
-
+/** `notice`: why the sign-in link from klang-client did not work */
+export function LoginView({ notice }: { notice?: unknown }) {
   return (
     <div className="safe-top mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-6">
       <div className="text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.svg" alt="" className="mx-auto size-16" />
+        <img src="/logo.png" alt="" className="mx-auto h-16 w-auto" />
         <h1 className="mt-3 text-2xl font-semibold">Klung Stock</h1>
         <p className="text-sm text-muted-foreground">รับเข้า · เบิกออก · ดูยอด</p>
       </div>
       <Card>
-        <CardContent>
-          <form onSubmit={onSubmit}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="identifier">ชื่อผู้ใช้ หรืออีเมล</FieldLabel>
-                <Input id="identifier" className="h-11" autoComplete="username" autoCapitalize="none" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="password">รหัสผ่าน</FieldLabel>
-                <Input id="password" className="h-11" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              </Field>
-              {login.isError && <ErrorAlert error={login.error} />}
-              <Button type="submit" size="touch" className="w-full" disabled={!identifier.trim() || !password || login.isPending}>
-                {login.isPending && <Spinner />}
-                เข้าสู่ระบบ
-              </Button>
-            </FieldGroup>
-          </form>
+        <CardContent className="space-y-4">
+          {notice ? <ErrorAlert>ลิงก์เข้าสู่ระบบใช้ไม่ได้หรือหมดอายุ กรุณาเข้าสู่ระบบใหม่</ErrorAlert> : null}
+          <p className="text-sm text-muted-foreground">เข้าสู่ระบบด้วยบัญชี Klung ที่ระบบคลัง แล้วระบบจะพากลับมาที่แอปนี้</p>
+          {CLIENT_SIGN_IN_URL ? (
+            <a href={CLIENT_SIGN_IN_URL} className={cn(buttonVariants({ size: "touch" }), "w-full")}>
+              <LogIn />
+              เข้าสู่ระบบที่ระบบคลัง
+            </a>
+          ) : (
+            <ErrorAlert>ยังไม่ได้ตั้งค่าที่อยู่ของระบบคลัง (NEXT_PUBLIC_CLIENT_URL)</ErrorAlert>
+          )}
         </CardContent>
       </Card>
     </div>

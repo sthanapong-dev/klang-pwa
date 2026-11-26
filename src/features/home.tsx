@@ -50,10 +50,11 @@ export function Home() {
         }
       />
       <div className="space-y-3 p-3">
-        <p className="px-1 text-sm text-muted-foreground">สวัสดี {user?.display_name}</p>
-        <Tile href="/in" label="รับเข้า" sub="รับสินค้าเข้าคลัง" icon={ArrowDownToLine} className="bg-in" disabled={!canAny(user, PERM.in)} />
-        <Tile href="/out" label="เบิกออก" sub="เบิกสินค้าออกจากคลัง" icon={ArrowUpFromLine} className="bg-out" disabled={!canAny(user, PERM.out)} />
-        <Tile href="/stock" label="ดูยอดคงเหลือ" sub="ค้นหาสินค้าและยอดตามที่เก็บ" icon={Boxes} className="bg-[#003d67]" disabled={!canAny(user, ...PERM.view)} />
+        <div className="flex flex-col  justify-center gap-2">
+          <Tile href="/in" label="รับเข้า" sub="รับสินค้าเข้าคลัง" icon={ArrowDownToLine} className="bg-in" disabled={!canAny(user, PERM.in)} />
+          <Tile href="/out" label="เบิกออก" sub="เบิกสินค้าออกจากคลัง" icon={ArrowUpFromLine} className="bg-out" disabled={!canAny(user, PERM.out)} />
+          <Tile href="/stock" label="ดูยอดคงเหลือ" sub="ค้นหาสินค้าและยอดตามที่เก็บ" icon={Boxes} className="bg-brand" disabled={!canAny(user, ...PERM.view)} />
+        </div>
 
         {recent.data && recent.data.items.length > 0 && (
           <Card size="sm">

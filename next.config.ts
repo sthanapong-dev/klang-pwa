@@ -7,6 +7,10 @@ const BACKEND_URL = (process.env.BACKEND_URL || "http://localhost:9002").replace
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // dev only: a new ?dpl= on every chunk URL each time `next dev` starts. Dev chunk names do not
+  // change when code does, and the Cloudflare tunnel tells browsers to keep .js for 4 hours, so a
+  // phone would mix old and new chunks ("module factory is not available").
+  ...(process.env.NODE_ENV === "development" && { deploymentId: `dev-${Date.now().toString(36)}` }),
   allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? "").split(",").filter(Boolean),
   turbopack: {
     rules: {

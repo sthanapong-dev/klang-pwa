@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const TONE = { primary: "bg-[#003d67]", in: "bg-in", out: "bg-out" } as const;
+const TONE = { primary: "bg-brand", in: "bg-in", out: "bg-out" } as const;
 
 /** top bar; `back` = a path, or true for history back */
 export function Header({ title, back, right, tone = "primary" }: { title: string; back?: string | true; right?: React.ReactNode; tone?: keyof typeof TONE }) {

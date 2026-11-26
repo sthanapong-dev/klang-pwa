@@ -32,7 +32,7 @@ export function ItemStock({ id }: { id: number }) {
                   {first.item.code}
                   {first.item.barcode ? ` · ${first.item.barcode}` : ""}
                 </div>
-                <div className="mt-1 text-4xl font-bold text-[#003d67]">{qty(total, d)}</div>
+                <div className="mt-1 text-4xl font-bold text-foreground">{qty(total, d)}</div>
                 <div className="text-sm text-muted-foreground">{first.unit.name} ทุกที่เก็บ</div>
               </CardContent>
             </Card>

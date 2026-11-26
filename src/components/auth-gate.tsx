@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Centered, Loading } from "@/components/app-shell";
 import { ErrorAlert } from "@/components/error-alert";
@@ -8,8 +8,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LoginView } from "@/features/auth/login-view";
 import { WorkspaceList } from "@/features/workspaces/workspace-list";
-import { api, refreshSession } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
+import { startSession } from "@/lib/handoff";
 import { useLogout } from "@/lib/session";
 import { useAuthStore } from "@/stores/auth";
 
@@ -18,16 +19,21 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const status = useAuthStore((s) => s.status);
   const organization = useAuthStore((s) => s.organization);
 
-  // restore the session from the refresh cookie on start
+  // the sign-in link refused (wrong, used, expired): shown on the login screen
+  const [handoffError, setHandoffError] = useState<unknown>(null);
+
+  // on start: a sign-in handed over from klang-client (/auth/callback#code=…), else restore from the refresh cookie
   useEffect(() => {
     if (useAuthStore.getState().status !== "unknown") return;
-    refreshSession().catch(() => {
-      if (useAuthStore.getState().status === "unknown") useAuthStore.getState().clear();
+    startSession().catch((err) => {
+      if (useAuthStore.getState().status !== "unknown") return;
+      if (window.location.pathname.startsWith("/auth/")) setHandoffError(err);
+      useAuthStore.getState().clear();
     });
   }, []);
 
   if (status === "unknown") return <Loading />;
-  if (status === "anonymous") return <LoginView />;
+  if (status === "anonymous") return <LoginView notice={handoffError} />;
   if (!organization) return <WorkspaceList />;
   return <Profile key={organization.id}>{children}</Profile>;
 }
