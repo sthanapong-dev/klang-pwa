@@ -55,6 +55,18 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -62,10 +74,20 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
     let timer = 0;
 
     (async () => {
+      setError(null);
+      setReady(false);
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-      } catch {
-        setError("เปิดกล้องไม่ได้ กรุณาอนุญาตการใช้กล้อง");
+      } catch (err) {
+        if (stopped) return;
+        const name = err instanceof Error ? err.name : "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          setError("ไม่ได้รับอนุญาตใช้กล้อง กรุณาเปิดสิทธิ์กล้องในการตั้งค่าเบราว์เซอร์ หรือพิมพ์รหัสแทน");
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError" || name === "NotReadableError") {
+          setError("ไม่พบกล้องที่ใช้งานได้ กรุณาพิมพ์รหัสสินค้าหรือใช้เครื่องสแกนบาร์โค้ดแทน");
+        } else {
+          setError("เปิดกล้องไม่ได้ กรุณาลองใหม่หรือพิมพ์รหัสสินค้าแทน");
+        }
         return;
       }
       if (stopped || !video.current) {
@@ -107,13 +129,13 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [onResult]);
+  }, [onResult, attempt]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black">
+    <div role="dialog" aria-modal="true" aria-label="สแกนบาร์โค้ดหรือ QR" className="fixed inset-0 z-50 flex flex-col bg-black">
       <div className="safe-top flex items-center justify-between px-3 py-2 text-white">
         <span className="font-medium">สแกนบาร์โค้ด / QR</span>
-        <button aria-label="ปิด" onClick={onClose} className="grid size-10 place-items-center rounded-md active:bg-white/15">
+        <button type="button" aria-label="ปิด" onClick={onClose} className="grid size-11 place-items-center rounded-md hover:bg-white/10 active:bg-white/15">
           <X className="size-6" />
         </button>
       </div>
@@ -121,7 +143,27 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
         <video ref={video} playsInline muted className="absolute inset-0 size-full object-cover" />
         <div className="pointer-events-none absolute inset-x-10 top-1/2 h-40 -translate-y-1/2 rounded-lg border-2 border-white/80" />
         {!ready && !error && <p className="absolute inset-x-4 bottom-10 text-center text-sm text-white/80">กำลังเปิดกล้อง…</p>}
-        {error && <p className="absolute inset-x-4 bottom-10 rounded-md bg-red-600 p-3 text-center text-white">{error}</p>}
+        {error && (
+          <div className="safe-bottom absolute inset-x-4 bottom-6 space-y-3 rounded-xl bg-background/95 p-4 text-foreground shadow-lg">
+            <p className="text-sm font-medium text-destructive">{error}</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setAttempt((a) => a + 1)}
+                className="h-11 flex-1 rounded-(--control-radius) border border-border bg-card px-3 text-sm font-medium hover:bg-muted"
+              >
+                ลองเปิดกล้องอีกครั้ง
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="brand-action h-11 flex-1 rounded-(--control-radius) px-3 text-sm font-medium"
+              >
+                พิมพ์รหัสแทน
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

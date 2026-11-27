@@ -21,3 +21,21 @@ export const recall = (key: string): string | null => {
     return null;
   }
 };
+
+export const workspaceRemember = (orgScope: string | number | null | undefined, key: string, value: string | number | null) => {
+  if (orgScope == null || orgScope === "") return;
+  remember(`ws.${orgScope}.${key}`, value);
+};
+
+export const workspaceRecall = (orgScope: string | number | null | undefined, key: string): string | null => {
+  if (orgScope == null || orgScope === "") return null;
+  return recall(`ws.${orgScope}.${key}`);
+};
+
+export function formatVariantOptions(options?: Record<string, string> | null): string {
+  if (!options) return "";
+  return Object.entries(options)
+    .filter(([, v]) => Boolean(v))
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(" · ");
+}

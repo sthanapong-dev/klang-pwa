@@ -6,43 +6,66 @@ import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Header, Loading, Screen } from "@/components/app-shell";
 import { ErrorAlert } from "@/components/error-alert";
-import { Scanner } from "@/components/scanner";
 import { SearchBar } from "@/components/search-bar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api/errors";
-import { qty } from "@/lib/format";
-import { findItemByCode, useSummary } from "@/lib/queries";
+import type { StockSummary } from "@/lib/api/types";
+import { formatVariantOptions, qty } from "@/lib/format";
+import { lookupCode, useSummary } from "@/lib/queries";
+
+type SummaryWithVariant = StockSummary & {
+  item: StockSummary["item"] & { options?: Record<string, string> | null };
+};
 
 export function StockList() {
   const [search, setSearch] = useState("");
   const deferred = useDeferredValue(search.trim());
-  const [scanning, setScanning] = useState(false);
+  const [lookingUp, setLookingUp] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const router = useRouter();
   const summary = useSummary(deferred);
 
   const open = useCallback(
-    async (code: string) => {
-      setScanning(false);
+    async (rawCode: string) => {
+      const code = rawCode.trim();
       setMessage(null);
+      if (!code) return;
+      setLookingUp(true);
       try {
-        const item = await findItemByCode(code);
-        if (item) router.push(`/stock/${item.id}`);
-        else {
-          setSearch(code);
+        const res = await lookupCode(code, { allowSummaryFallback: true, includeZero: true });
+        if (res.kind === "exact") {
+          router.push(`/stock/${res.item.id}`);
+          return;
+        }
+        setSearch(code);
+        if (res.kind === "multiple") {
+          setMessage(
+            res.unverifiedFallback
+              ? `พบรายการที่ตรงกับ "${code}" (กรุณาเลือกรายการด้านล่าง)`
+              : `พบรหัส "${code}" ตรงกันหลายรายการ กรุณาเลือกรายการด้านล่าง`,
+          );
+        } else if (res.kind === "fuzzy") {
+          setMessage(`ไม่พบรหัสตรงกับ "${code}" พอดี แสดงรายการใกล้เคียงด้านล่าง`);
+        } else if (res.kind === "forbidden") {
+          setMessage("ไม่มีสิทธิ์ค้นหาจากรหัสสินค้าโดยตรง กรุณาพิมพ์ชื่อหรือรหัสเพื่อกรองจากยอดคงเหลือ");
+        } else {
           setMessage(`ไม่พบสินค้ารหัส "${code}"`);
         }
       } catch (err) {
+        setSearch(code);
         setMessage(errorMessage(err));
+      } finally {
+        setLookingUp(false);
       }
     },
-    [router]
+    [router],
   );
 
   return (
     <Screen>
       <Header title="ยอดคงเหลือ" back="/" />
-      <div className="sticky top-14 z-10 bg-muted p-3 pb-2">
+      <div className="sticky top-14 z-10 bg-muted p-4 pb-2">
         <SearchBar
           value={search}
           onChange={(v) => {
@@ -50,38 +73,52 @@ export function StockList() {
             setMessage(null);
           }}
           onEnter={(v) => void open(v)}
-          onScan={() => setScanning(true)}
         />
       </div>
-      <div className="space-y-2 px-3 pb-6">
+      <div className="space-y-3 px-4" style={{ paddingBottom: "calc(var(--dock-height, 72px) + 1.5rem)" }}>
+        {lookingUp && <Loading label={`กำลังค้นหารหัส "${search.trim()}"…`} />}
         {message && <ErrorAlert>{message}</ErrorAlert>}
         {summary.isPending ? (
           <Loading />
         ) : summary.isError ? (
-          <ErrorAlert error={summary.error} />
+          <div className="space-y-2">
+            <ErrorAlert error={summary.error} />
+            <Button variant="outline" size="touch" className="w-full" onClick={() => void summary.refetch()}>
+              ลองโหลดใหม่
+            </Button>
+          </div>
         ) : summary.data.items.length === 0 ? (
-          <p className="py-10 text-center text-muted-foreground">ไม่พบสินค้าที่มียอดคงเหลือ</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {deferred ? `ไม่พบสินค้าที่มียอดคงเหลือสำหรับ "${deferred}"` : "ไม่พบสินค้าที่มียอดคงเหลือ"}
+          </p>
         ) : (
           <>
             <ul className="divide-y overflow-hidden rounded-(--panel-radius) bg-card ring-1 ring-foreground/10">
-              {summary.data.items.map((s) => (
-                <li key={s.item.id}>
-                  <Link href={`/stock/${s.item.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-muted">
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{s.item.name}</div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        {s.item.code}
-                        {s.below_min && <Badge className="bg-amber-100 text-amber-800">ต่ำกว่าขั้นต่ำ</Badge>}
+              {summary.data.items.map((raw) => {
+                const s = raw as SummaryWithVariant;
+                const variantText = formatVariantOptions(s.item.options);
+                return (
+                  <li key={s.item.id}>
+                    <Link href={`/stock/${s.item.id}`} className="flex min-h-[64px] items-center gap-3 px-4 py-3 hover:bg-muted/40 active:bg-muted">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-base font-medium leading-snug">{s.item.name}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <span>{s.item.code}</span>
+                          {variantText && <Badge variant="secondary">{variantText}</Badge>}
+                          {s.below_min && <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">ต่ำกว่าขั้นต่ำ</Badge>}
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-semibold">{qty(s.on_hand, s.unit.decimal_places)}</div>
-                      <div className="text-xs text-muted-foreground">{s.unit.name}</div>
-                    </div>
-                    <ChevronRight className="size-4 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
+                      <div className="shrink-0 text-right">
+                        <div className="flex items-baseline justify-end gap-1">
+                          <span className="text-lg font-semibold tabular-nums">{qty(s.on_hand, s.unit.decimal_places)}</span>
+                          <span className="text-xs text-muted-foreground">{s.unit.name}</span>
+                        </div>
+                      </div>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
             {summary.data.meta.total > summary.data.items.length && (
               <p className="text-center text-xs text-muted-foreground">
@@ -91,7 +128,6 @@ export function StockList() {
           </>
         )}
       </div>
-      {scanning && <Scanner onResult={(c) => void open(c)} onClose={() => setScanning(false)} />}
     </Screen>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Centered, Loading } from "@/components/app-shell";
+import { BottomDock } from "@/components/bottom-dock";
 import { ErrorAlert } from "@/components/error-alert";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -72,5 +73,10 @@ function Profile({ children }: { children: React.ReactNode }) {
         </Button>
       </Centered>
     );
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <BottomDock />
+    </>
+  );
 }
