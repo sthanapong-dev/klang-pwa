@@ -36,7 +36,7 @@ export const useReasons = () => {
   });
 };
 
-export function useItemSearch(search: string, enabled = true, opts?: { groupVariants?: boolean; productId?: number | null }) {
+export function useItemSearch(search: string, enabled = true, opts?: { groupVariants?: boolean; productId?: string | null }) {
   const orgKey = useOrgKey();
   const groupVariants = opts?.groupVariants ?? false;
   const productId = opts?.productId ?? null;
@@ -62,7 +62,7 @@ export function useItemSearch(search: string, enabled = true, opts?: { groupVari
   });
 }
 
-export function useItemDetail(itemId: number | null) {
+export function useItemDetail(itemId: string | null) {
   const orgKey = useOrgKey();
   return useQuery({
     queryKey: ["ws", orgKey, "items", "detail", itemId],
@@ -78,7 +78,7 @@ export function useItemDetail(itemId: number | null) {
         throw err;
       }
     },
-    enabled: Boolean(orgKey) && !!itemId && Number.isFinite(itemId),
+    enabled: Boolean(orgKey) && Boolean(itemId),
     retry: false,
   });
 }
@@ -174,17 +174,17 @@ export function useSummary(search: string) {
 }
 
 /** every place holding the item */
-export function useItemBalances(itemId: number | null) {
+export function useItemBalances(itemId: string | null) {
   const orgKey = useOrgKey();
   return useQuery({
     queryKey: ["ws", orgKey, "stock-balances", "item", itemId],
     queryFn: async () => (await fetchPage<StockBalance>("/stock-balances", { item_id: itemId }, 1, 100)).items,
-    enabled: Boolean(orgKey) && !!itemId,
+    enabled: Boolean(orgKey) && Boolean(itemId),
   });
 }
 
 /** paged locations holding an item (supports load-more when an item spans >100 locations) */
-export function useItemBalancesPaged(itemId: number | null) {
+export function useItemBalancesPaged(itemId: string | null) {
   const orgKey = useOrgKey();
   return useInfiniteQuery({
     queryKey: ["ws", orgKey, "stock-balances", "item-paged", itemId],
@@ -192,23 +192,23 @@ export function useItemBalancesPaged(itemId: number | null) {
     queryFn: ({ pageParam }) => fetchPage<StockBalance>("/stock-balances", { item_id: itemId }, pageParam, 50),
     getNextPageParam: (lastPage) =>
       lastPage.meta.page < lastPage.meta.total_pages ? lastPage.meta.page + 1 : undefined,
-    enabled: Boolean(orgKey) && !!itemId,
+    enabled: Boolean(orgKey) && Boolean(itemId),
   });
 }
 
 /** on hand of these items at exactly one place (for the stock-out form) */
-export function useStockAt(locationId: number | null, itemIds: number[]) {
+export function useStockAt(locationId: string | null, itemIds: string[]) {
   const orgKey = useOrgKey();
-  const key = [...itemIds].sort((a, b) => a - b).join(",");
+  const key = [...itemIds].sort().join(",");
   return useQuery({
     queryKey: ["ws", orgKey, "stock-balances", "at", locationId, key],
     queryFn: async () => {
       const rows = await Promise.all(
         itemIds.map((id) => fetchPage<StockBalance>("/stock-balances", { item_id: id, location_id: locationId, include_sublocations: false }, 1, 5)),
       );
-      return Object.fromEntries(itemIds.map((id, i) => [id, rows[i].items[0]?.qty ?? "0"])) as Record<number, string>;
+      return Object.fromEntries(itemIds.map((id, i) => [id, rows[i].items[0]?.qty ?? "0"])) as Record<string, string>;
     },
-    enabled: Boolean(orgKey) && !!locationId && itemIds.length > 0,
+    enabled: Boolean(orgKey) && Boolean(locationId) && itemIds.length > 0,
   });
 }
 

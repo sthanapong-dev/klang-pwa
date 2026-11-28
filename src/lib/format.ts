@@ -5,7 +5,7 @@ export function qty(value: string | number, decimals = 3): string {
   return n.toLocaleString("th-TH", { maximumFractionDigits: decimals });
 }
 
-const LAST_KEY = (k: string) => `klung.pwa.last.${k}`;
+const LAST_KEY = (k: string) => `klung.pwa.v2.last.${k}`;
 export const remember = (key: string, value: string | number | null) => {
   try {
     if (value == null) localStorage.removeItem(LAST_KEY(key));
@@ -32,8 +32,16 @@ export const workspaceRecall = (orgScope: string | number | null | undefined, ke
   return recall(`ws.${orgScope}.${key}`);
 };
 
-export function formatVariantOptions(options?: Record<string, string> | null): string {
+export type VariantOptionInput = { name: string; value: string }[] | Record<string, string> | null | undefined;
+
+export function formatVariantOptions(options?: VariantOptionInput): string {
   if (!options) return "";
+  if (Array.isArray(options)) {
+    return options
+      .filter((o) => Boolean(o.value))
+      .map((o) => `${o.name}: ${o.value}`)
+      .join(" · ");
+  }
   return Object.entries(options)
     .filter(([, v]) => Boolean(v))
     .map(([k, v]) => `${k}: ${v}`)

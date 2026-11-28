@@ -9,7 +9,7 @@ export default function Page() {
   const { id } = useParams<{ id: string }>();
   return (
     <RequirePermission any={PERM.view}>
-      <ItemStock id={Number(id)} />
+      <ItemStock id={id} />
     </RequirePermission>
   );
 }

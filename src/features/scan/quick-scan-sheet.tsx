@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Building2, ChevronLeft, Keyboard, PackageX, ScanLine, X } from "lucide-react";
+import { AlertTriangle, Building2, ChevronLeft, PackageX, ScanLine, X } from "lucide-react";
 import { Loading } from "@/components/app-shell";
 import { ErrorAlert } from "@/components/error-alert";
 import { Scanner, useCanScan } from "@/components/scanner";
@@ -17,7 +17,7 @@ import { formatVariantOptions, qty } from "@/lib/format";
 import { lookupCode, PERM, useItemBalancesPaged, useItemDetail } from "@/lib/queries";
 import { canAny, useAuthStore } from "@/stores/auth";
 
-type ItemWithVariant = Item & { options?: Record<string, string> | null };
+type ItemWithVariant = Item & { options?: { name: string; value: string }[] | Record<string, string> | null };
 
 type SheetMode =
   | { kind: "camera" }
@@ -42,7 +42,7 @@ export function QuickScanSheet({ onClose }: { onClose: () => void }) {
     !canView ? { kind: "denied" } : canScan ? { kind: "camera" } : { kind: "manual", query: "" },
   );
   const [manualInput, setManualInput] = useState("");
-  const [summaryTotalFallback, setSummaryTotalFallback] = useState<{ itemId: number; onHand: string } | null>(null);
+  const [summaryTotalFallback, setSummaryTotalFallback] = useState<{ itemId: string; onHand: string } | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const cameraContainerRef = useRef<HTMLDivElement>(null);
 
@@ -162,19 +162,11 @@ export function QuickScanSheet({ onClose }: { onClose: () => void }) {
   if (mode.kind === "camera") {
     return (
       <div ref={cameraContainerRef} className="fixed inset-0 z-50">
-        <Scanner onResult={(code) => void resolveCode(code)} onClose={onClose} />
-        <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
-          <Button
-            type="button"
-            variant="secondary"
-            size="touch"
-            className="pointer-events-auto shadow-lg"
-            onClick={() => setMode({ kind: "manual", query: "" })}
-          >
-            <Keyboard className="size-4" />
-            พิมพ์รหัสสินค้า
-          </Button>
-        </div>
+        <Scanner
+          onResult={resolveCode}
+          onClose={onClose}
+          onManualEntry={() => setMode({ kind: "manual", query: "" })}
+        />
       </div>
     );
   }
@@ -192,7 +184,7 @@ export function QuickScanSheet({ onClose }: { onClose: () => void }) {
   const rows = balances.data?.pages.flatMap((p) => p.items) ?? [];
   const totalLocations = balances.data?.pages[0]?.meta.total ?? rows.length;
   const visibleRows = mode.kind === "summary" && mode.expanded ? rows : rows.slice(0, 3);
-  const rowItemOptions = (rows[0]?.item as { options?: Record<string, string> | null } | undefined)?.options;
+  const rowItemOptions = (rows[0]?.item as { options?: { name: string; value: string }[] | Record<string, string> | null } | undefined)?.options;
   const variantText = formatVariantOptions(detailItem?.options ?? rowItemOptions ?? null);
 
   // Total must come from /items/{id} (on_hand) or /stock-balances/summary match; never sum only preview rows

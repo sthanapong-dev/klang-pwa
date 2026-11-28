@@ -482,7 +482,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a workspace (its owner only)
-         * @description It disappears at once; its database is kept for WORKSPACE_PURGE_DAYS (30) so a platform admin can restore it, then dropped.
+         * @description It disappears at once; a platform admin can restore it for WORKSPACE_PURGE_DAYS (30), then it is retired for good (its data stays in the shared database, hidden).
          */
         delete: operations["deleteApiV1WorkspacesByRef"];
         options?: never;
@@ -514,6 +514,266 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List platform user accounts
+         * @description `?filters={"search":"alice","status":"ACTIVE","is_platform_admin":false,"owner":true}&sort=created_at&order=desc&page=1&limit=20`
+         */
+        get: operations["getApiV1PlatformUsers"];
+        put?: never;
+        /** Create a platform user account (201) */
+        post: operations["postApiV1PlatformUsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get platform user account detail */
+        get: operations["getApiV1PlatformUsersById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update a platform user account (optimistic lock with version)
+         * @description Cannot disable yourself (409 CANNOT_MODIFY_SELF). Changing email resets email_verified. Disabling revokes all sessions.
+         */
+        patch: operations["patchApiV1PlatformUsersById"];
+        trace?: never;
+    };
+    "/api/v1/platform/users/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a new password for a platform user account */
+        put: operations["putApiV1PlatformUsersByIdPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{id}/password-reset-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a password reset e-mail to the account (202) */
+        post: operations["postApiV1PlatformUsersByIdPasswordResetEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke all active sessions of a platform user account */
+        delete: operations["deleteApiV1PlatformUsersByIdSessions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{id}/sessions/{sid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a single active session of a platform user account */
+        delete: operations["deleteApiV1PlatformUsersByIdSessionsBySid"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List team members of an owner account
+         * @description Returns an empty list without creating a team when the account does not have one yet.
+         */
+        get: operations["getApiV1PlatformUsersByOwnerIdTeamMembers"];
+        put?: never;
+        /** Create a new account and add it to the owner's team (201) */
+        post: operations["postApiV1PlatformUsersByOwnerIdTeamMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/members/existing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an existing platform account directly to the owner's team (201)
+         * @description Bypasses link codes for platform admins while still enforcing seat quota, syncing to workspaces, and invalidating caches. Adding the owner itself → 400 VALIDATION_FAILED; duplicate member → 409 MEMBER_EXISTS.
+         */
+        post: operations["postApiV1PlatformUsersByOwnerIdTeamMembersExisting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/members/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one team member of an owner account */
+        get: operations["getApiV1PlatformUsersByOwnerIdTeamMembersById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a team member (role, display name, employee code, status) */
+        patch: operations["patchApiV1PlatformUsersByOwnerIdTeamMembersById"];
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/members/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reset a team member's password (signs them out everywhere) */
+        put: operations["putApiV1PlatformUsersByOwnerIdTeamMembersByIdPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List roles of an owner's team
+         * @description Returns an empty list without creating a team when the account does not have one yet.
+         */
+        get: operations["getApiV1PlatformUsersByOwnerIdTeamRoles"];
+        put?: never;
+        /** Create a role in the owner's team (201) */
+        post: operations["postApiV1PlatformUsersByOwnerIdTeamRoles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one role of an owner's team */
+        get: operations["getApiV1PlatformUsersByOwnerIdTeamRolesById"];
+        put?: never;
+        post?: never;
+        /** Delete a role in the owner's team */
+        delete: operations["deleteApiV1PlatformUsersByOwnerIdTeamRolesById"];
+        options?: never;
+        head?: never;
+        /** Update a role in the owner's team */
+        patch: operations["patchApiV1PlatformUsersByOwnerIdTeamRolesById"];
+        trace?: never;
+    };
+    "/api/v1/platform/users/{ownerId}/team/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan and seat/workspace usage of an owner account */
+        get: operations["getApiV1PlatformUsersByOwnerIdTeamUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List every permission a team role can hold */
+        get: operations["getApiV1PlatformPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/organizations": {
         parameters: {
             query?: never;
@@ -528,8 +788,8 @@ export interface paths {
         get: operations["getApiV1PlatformOrganizations"];
         put?: never;
         /**
-         * Create an organization and provision its database (202)
-         * @description Creates the organization (PROVISIONING), its database row, the subscription and the Owner account (new with `must_change_password`, or an existing `owner.user_id`), then queues the provisioning job (create database → migrate → init → seed → owner → activate). Poll `GET /platform/provisioning-jobs/{id}`; the organization can be opened once the job is SUCCEEDED.
+         * Create an organization (workspace) and provision it (202)
+         * @description Creates the organization (PROVISIONING), its database row, the subscription and the Owner account (new with `must_change_password`, or an existing `owner.user_id`), then queues the provisioning job (database check → migrate → init → seed → owner → activate). Every workspace lives in the one database (DATABASE_NAME), its rows told apart by workspace_id. Poll `GET /platform/provisioning-jobs/{id}`; the organization can be opened once the job is SUCCEEDED.
          */
         post: operations["postApiV1PlatformOrganizations"];
         delete?: never;
@@ -553,10 +813,70 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Rename, suspend, re-activate or close an organization
-         * @description SUSPENDED / CLOSED: nobody can open it (403 TENANT_UNAVAILABLE) until it is ACTIVE again. Send `version`.
+         * Rename, change slug, suspend, re-activate/restore or close an organization
+         * @description SUSPENDED / CLOSED: nobody can open it (403 TENANT_UNAVAILABLE) until it is ACTIVE again. Closing sets `closed_at`; restoring clears it unless already purged (`WORKSPACE_PURGED` 409). Send `version`.
          */
         patch: operations["patchApiV1PlatformOrganizationsById"];
+        trace?: never;
+    };
+    "/api/v1/platform/organizations/{id}/transfer-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview the effect of transferring organization ownership to another account
+         * @description `?to_user_id=<uuid>` — shows plan change, recipient workspace quota, and team members losing/gaining access.
+         */
+        get: operations["getApiV1PlatformOrganizationsByIdTransferPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organizations/{id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer organization ownership to another active account
+         * @description Moves `organizations.owner_user_id` to `to_user_id`, ensures the recipient's team exists, invalidates caches, and syncs the recipient's team members to this workspace.
+         */
+        post: operations["postApiV1PlatformOrganizationsByIdTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/organizations/{id}/databases/{product}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Put a workspace database into MAINTENANCE or back to ACTIVE
+         * @description DISABLED (purged) databases cannot be changed (`WORKSPACE_PURGED` 409). MAINTENANCE blocks workspace access (`TENANT_UNAVAILABLE`).
+         */
+        patch: operations["patchApiV1PlatformOrganizationsByIdDatabasesByProduct"];
         trace?: never;
     };
     "/api/v1/platform/organizations/{id}/subscription": {
@@ -607,8 +927,136 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Plans and features of a product (read-only, defined in code) */
+        /** List plans and features of a product (?product=klung) */
         get: operations["getApiV1PlatformPlans"];
+        put?: never;
+        /** Create a new plan in DRAFT status (version 1) (201) */
+        post: operations["postApiV1PlatformPlans"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one plan detail with entitlements, subscriber count and sibling versions */
+        get: operations["getApiV1PlatformPlansById"];
+        put?: never;
+        post?: never;
+        /** Delete a DRAFT plan that has no subscriptions */
+        delete: operations["deleteApiV1PlatformPlansById"];
+        options?: never;
+        head?: never;
+        /** Update plan metadata (name, description, sort_order) or transition status (DRAFT→ACTIVE, ACTIVE↔RETIRED) */
+        patch: operations["patchApiV1PlatformPlansById"];
+        trace?: never;
+    };
+    "/api/v1/platform/plans/{id}/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace all entitlements of a DRAFT plan */
+        put: operations["putApiV1PlatformPlansByIdEntitlements"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/plans/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clone a plan into a new DRAFT version (max version + 1) (201) */
+        post: operations["postApiV1PlatformPlansByIdVersions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/plans/{id}/migrate-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move all TRIAL/ACTIVE subscriptions from this plan to another ACTIVE plan (supports dry_run) */
+        post: operations["postApiV1PlatformPlansByIdMigrateSubscriptions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the features of a product (?product=klung) with how many plans / overrides use each */
+        get: operations["getApiV1PlatformFeatures"];
+        put?: never;
+        /** Create a feature (201) — it only has an effect where the code checks it */
+        post: operations["postApiV1PlatformFeatures"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/features/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One feature and its value in every plan of the product */
+        get: operations["getApiV1PlatformFeaturesByCode"];
+        put?: never;
+        post?: never;
+        /** Delete a feature that no plan grants and no override uses */
+        delete: operations["deleteApiV1PlatformFeaturesByCode"];
+        options?: never;
+        head?: never;
+        /** Rename / describe, append ENUM values, deprecate or restore a feature */
+        patch: operations["patchApiV1PlatformFeaturesByCode"];
+        trace?: never;
+    };
+    "/api/v1/platform/provisioning-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List provisioning jobs across all organizations
+         * @description `?filters={"status":"FAILED","organization_id":"...","stuck":true}&page=1&limit=20` — newest first.
+         */
+        get: operations["getApiV1PlatformProvisioningJobs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -645,6 +1093,83 @@ export interface paths {
         put?: never;
         /** Queue a failed (or stuck) provisioning job again */
         post: operations["postApiV1PlatformProvisioningJobsByIdRetry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List platform audit logs (read-only, newest first)
+         * @description `?filters={"organization_id":"...","actor_id":"...","entity_type":"user","entity_id":"...","action":"USER_UPDATED","from":"2026-01-01T00:00:00Z","to":"2026-01-31T23:59:59Z"}&page=1&limit=20` (`limit` <= 100). Returns 400 `VALIDATION_FAILED` when `from` > `to`.
+         */
+        get: operations["getApiV1PlatformAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/audit-logs/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Distinct action and entity_type values in audit_logs */
+        get: operations["getApiV1PlatformAuditLogsFacets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/security-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List platform security events (read-only, newest first)
+         * @description `?filters={"user_id":"...","organization_id":"...","event_type":"LOGIN_FAILED","from":"...","to":"..."}&page=1&limit=20` (`limit` <= 100). Returns 400 `VALIDATION_FAILED` when `from` > `to`.
+         */
+        get: operations["getApiV1PlatformSecurityEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/email-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List platform email logs (read-only, newest first)
+         * @description `?filters={"user_id":"...","organization_id":"...","status":"FAILED","template":"PASSWORD_RESET","search":"@example.com","from":"...","to":"..."}&page=1&limit=20` (`limit` <= 100). Returns 400 `VALIDATION_FAILED` when `from` > `to`.
+         */
+        get: operations["getApiV1PlatformEmailLogs"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -978,7 +1503,7 @@ export interface paths {
         };
         /**
          * List items (paged)
-         * @description Needs item.view / item.manage or a stock-document permission. `?filters={"search":"...","item_group_id":1,"include_subgroups":true,"base_unit_id":2,"status":"ACTIVE","level":"BELOW_MIN"}` (level = on hand vs min / max stock) — search matches name / code, or the exact barcode.
+         * @description Needs item.view / item.manage or a stock-document permission. `?filters={"search":"...","item_group_id":1,"include_subgroups":true,"base_unit_id":2,"status":"ACTIVE","level":"BELOW_MIN","product_id":3,"group_variants":true}` (level = on hand vs min / max stock; group_variants = one row per variant product, for pickers) — search matches name / code, or the exact barcode.
          */
         get: operations["getApiV1Items"];
         put?: never;
@@ -1030,6 +1555,64 @@ export interface paths {
         post?: never;
         /** Remove the item image */
         delete: operations["deleteApiV1ItemsByIdImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a variant product with its SKUs
+         * @description Needs item.manage and an `Idempotency-Key`. All-or-nothing. Each SKU is an item (it counts towards item.max_count); `variants[].values` follows the order of `options`.
+         */
+        post: operations["postApiV1ItemProducts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/item-products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a variant product with every SKU */
+        get: operations["getApiV1ItemProductsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the shared fields (copied to every SKU) */
+        patch: operations["patchApiV1ItemProductsById"];
+        trace?: never;
+    };
+    "/api/v1/item-products/{id}/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add SKUs to a variant product
+         * @description Needs item.manage and an `Idempotency-Key`. Values not yet listed are added to their option.
+         */
+        post: operations["postApiV1ItemProductsByIdVariants"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1149,7 +1732,7 @@ export interface paths {
         };
         /**
          * On-hand quantity per item × location (paged)
-         * @description Needs stock.view, movement.view or a stock-document permission. `?filters={"item_id":1,"item_status":"ACTIVE","location_id":2,"include_sublocations":true,"warehouse_id":3,"item_group_id":4,"search":"...","include_zero":false}`
+         * @description Needs stock.view, movement.view or a stock-document permission. `?filters={"item_id":1,"item_status":"ACTIVE","location_id":2,"include_sublocations":true,"warehouse_id":3,"item_group_id":4,"search":"...","include_zero":false,"product_id":3,"group_variants":false}`
          */
         get: operations["getApiV1StockBalances"];
         put?: never;
@@ -1503,6 +2086,98 @@ export interface components {
             /** @description a deal for this organization replaces the plan's value */
             overridden: boolean;
         };
+        PlatformUserListItem: {
+            /** Format: uuid */
+            id: string;
+            username: string | null;
+            email: string | null;
+            display_name: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "DISABLED";
+            is_platform_admin: boolean;
+            email_verified: boolean;
+            mfa_enabled: boolean;
+            must_change_password: boolean;
+            last_login_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            owned_workspaces: number;
+            subscription: {
+                plan: {
+                    code: string;
+                    name: string;
+                    version: number;
+                };
+                status: string;
+                expires_at: string | null;
+            } | null;
+        };
+        PlatformUserDetail: {
+            /** Format: uuid */
+            id: string;
+            username: string | null;
+            email: string | null;
+            display_name: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "DISABLED";
+            is_platform_admin: boolean;
+            email_verified: boolean;
+            mfa_enabled: boolean;
+            must_change_password: boolean;
+            last_login_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            owned_workspaces: number;
+            subscription: {
+                plan: {
+                    code: string;
+                    name: string;
+                    version: number;
+                };
+                status: string;
+                expires_at: string | null;
+            } | null;
+            version: number;
+            /** Format: date-time */
+            updated_at: string;
+            owned_organizations: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                ref: string;
+                status: string;
+                /** Format: date-time */
+                created_at: string;
+            }[];
+            memberships: {
+                /** Format: uuid */
+                owner_user_id: string;
+                owner_display_name: string | null;
+                role: {
+                    id: number;
+                    code: string;
+                    name: string;
+                    is_owner: boolean;
+                };
+                status: string;
+                display_name: string;
+                employee_code: string | null;
+            }[];
+            sessions: {
+                /** Format: uuid */
+                id: string;
+                device: string | null;
+                ip: string | null;
+                /** Format: date-time */
+                last_seen_at: string;
+                /** Format: date-time */
+                created_at: string;
+            }[];
+            license: {
+                [key: string]: unknown;
+            } | null;
+        };
         PlatformOrganizationSummary: {
             /** Format: uuid */
             id: string;
@@ -1513,7 +2188,7 @@ export interface components {
             /** @description The owner account: its plan (subscription) is the workspace plan */
             owner_user_id: string | null;
             /** @enum {string} */
-            status: "PROVISIONING" | "ACTIVE" | "SUSPENDED" | "CLOSED";
+            status: "PROVISIONING" | "ACTIVE" | "PAUSED" | "SUSPENDED" | "CLOSED";
             version: number;
             plan: {
                 code: string;
@@ -1531,6 +2206,8 @@ export interface components {
                 schema_version: string | null;
             } | null;
             seats_used: number;
+            closed_at: string | null;
+            purge_at: string | null;
             /** Format: date-time */
             created_at: string;
         };
@@ -1544,7 +2221,7 @@ export interface components {
             organization_id: string;
             /** @enum {string} */
             status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED";
-            /** @description create_database · migrate · init · seed · owner · activate · done */
+            /** @description create_database (the shared database: nothing is created) · migrate · init · seed · owner · activate · done */
             current_step: string | null;
             attempts: number;
             last_error: string | null;
@@ -1555,6 +2232,227 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        OrganizationTransferPreview: {
+            from: {
+                /** Format: uuid */
+                id: string;
+                display_name: string | null;
+            } | null;
+            to: {
+                /** Format: uuid */
+                id: string;
+                display_name: string | null;
+                status: string;
+            };
+            to_owned_workspaces: number;
+            to_workspace_limit: number | null;
+            plan_before: {
+                code: string;
+                name: string;
+                version: number;
+            } | null;
+            plan_after: {
+                code: string;
+                name: string;
+                version: number;
+            } | null;
+            members_losing_access: {
+                /** Format: uuid */
+                user_id: string;
+                display_name: string;
+            }[];
+            members_gaining_access: number;
+        };
+        PlatformPlanCatalog: {
+            product: string;
+            features: {
+                code: string;
+                name: string;
+                description: string | null;
+                /** @enum {string} */
+                type: "BOOLEAN" | "LIMIT" | "ENUM";
+                allowed_values: string[] | null;
+                deprecated: boolean;
+            }[];
+            plans: {
+                id: number;
+                code: string;
+                version: number;
+                name: string;
+                description: string | null;
+                /** @enum {string} */
+                status: "DRAFT" | "ACTIVE" | "RETIRED";
+                sort_order: number;
+                subscriber_count: number;
+                entitlements: {
+                    [key: string]: boolean | number | string | null;
+                };
+            }[];
+        };
+        PlatformPlanDetail: {
+            id: number;
+            code: string;
+            version: number;
+            name: string;
+            description: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "RETIRED";
+            sort_order: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            entitlements: {
+                [key: string]: boolean | number | string | null;
+            };
+            subscriber_count: number;
+            versions: {
+                id: number;
+                version: number;
+                /** @enum {string} */
+                status: "DRAFT" | "ACTIVE" | "RETIRED";
+                subscriber_count: number;
+            }[];
+        };
+        PlatformFeatureListItem: {
+            code: string;
+            name: string;
+            description: string | null;
+            /** @enum {string} */
+            type: "BOOLEAN" | "LIMIT" | "ENUM";
+            allowed_values: string[] | null;
+            deprecated: boolean;
+            deprecated_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            plan_count: number;
+            override_count: number;
+        };
+        PlatformFeatureDetail: {
+            code: string;
+            name: string;
+            description: string | null;
+            /** @enum {string} */
+            type: "BOOLEAN" | "LIMIT" | "ENUM";
+            allowed_values: string[] | null;
+            deprecated: boolean;
+            deprecated_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            override_count: number;
+            plans: {
+                id: number;
+                code: string;
+                version: number;
+                name: string;
+                /** @enum {string} */
+                status: "DRAFT" | "ACTIVE" | "RETIRED";
+                granted: boolean;
+                value: boolean | number | string | null;
+            }[];
+        };
+        ProvisioningJobListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organization_id: string;
+            /** @enum {string} */
+            status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED";
+            /** @description create_database (the shared database: nothing is created) · migrate · init · seed · owner · activate · done */
+            current_step: string | null;
+            attempts: number;
+            last_error: string | null;
+            owner_user_id: string | null;
+            started_at: string | null;
+            finished_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+            organization: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+            };
+            stuck: boolean;
+        };
+        PlatformAuditLogItem: {
+            id: number;
+            /** Format: date-time */
+            created_at: string;
+            action: string;
+            entity_type: string;
+            entity_id: string;
+            organization: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            actor: {
+                /** Format: uuid */
+                id: string;
+                display_name: string | null;
+                username: string | null;
+                email: string | null;
+            } | null;
+            before: unknown | null;
+            after: unknown | null;
+            note: string | null;
+            ip: string | null;
+            request_id: string | null;
+        };
+        PlatformAuditLogFacets: {
+            actions: string[];
+            entity_types: string[];
+        };
+        PlatformSecurityEventItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            created_at: string;
+            event_type: string;
+            user: {
+                /** Format: uuid */
+                id: string;
+                display_name: string | null;
+                username: string | null;
+                email: string | null;
+            };
+            organization: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            ip: string | null;
+        };
+        PlatformEmailLogItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            created_at: string;
+            sent_at: string | null;
+            to_address: string;
+            template: string;
+            subject: string;
+            status: string;
+            attempts: number;
+            last_error: string | null;
+            provider_message_id: string | null;
+            metadata: unknown | null;
+            user: {
+                /** Format: uuid */
+                id: string;
+                display_name: string | null;
+                username: string | null;
+                email: string | null;
+            } | null;
+            organization: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
         };
         UserOption: {
             id: string;
@@ -1580,7 +2478,8 @@ export interface components {
             updated_at: string;
         };
         Supplier: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             code: string;
             name: string;
             tax_id: string | null;
@@ -1597,18 +2496,21 @@ export interface components {
             updated_at: string;
         };
         UnitType: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             code: string;
             name: string;
             unit_count: number;
             version: number;
         };
         Unit: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             code: string;
             name: string;
             unit_type: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
             };
             /** @description 0-3 digits allowed after the point */
@@ -1623,7 +2525,8 @@ export interface components {
             updated_at: string;
         };
         MovementReason: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             /** @enum {string} */
             applies_to: "STOCK_OUT" | "ADJUSTMENT";
             code: string;
@@ -1635,10 +2538,11 @@ export interface components {
             version: number;
         };
         ItemGroup: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             code: string;
             name: string;
-            parent_id: number | null;
+            parent_id: string | null;
             is_active: boolean;
             /** @description items directly in this group */
             item_count: number;
@@ -1648,12 +2552,16 @@ export interface components {
             updated_at: string;
         };
         Location: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             code: string;
             name: string;
-            parent_id: number | null;
-            /** @description top-level ancestor (equals id for a warehouse); set by the DB */
-            warehouse_id: number;
+            parent_id: string | null;
+            /**
+             * Format: uuid
+             * @description top-level ancestor (equals id for a warehouse); set by the DB
+             */
+            warehouse_id: string;
             /** @description parent_id is null */
             is_warehouse: boolean;
             /** @description stock can be put here (false = grouping only) */
@@ -1667,17 +2575,37 @@ export interface components {
             updated_at: string;
         };
         Item: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             code: string;
             barcode: string | null;
             name: string;
+            /** @description variant product of this SKU; null = normal item */
+            product: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                name: string;
+            } | null;
+            /** @description the SKU option values; [] = normal item */
+            options: {
+                name: string;
+                value: string;
+            }[];
+            /** @description only with group_variants: matching SKUs of the product and their total on hand */
+            variant_group?: {
+                count: number;
+                qty: string;
+            } | null;
             description: string | null;
             item_group: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
             } | null;
             base_unit: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
                 decimal_places: number;
             };
@@ -1701,6 +2629,43 @@ export interface components {
             status: "ACTIVE" | "ARCHIVED";
             /** @description signed link, valid 1 hour; null without image or S3 */
             image_url: string | null;
+            version: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ItemProduct: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description: string | null;
+            item_group: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            base_unit: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                decimal_places: number;
+            };
+            /** @description on hand of every SKU in every place, decimal string in the base unit */
+            total_qty: string;
+            options: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                values: {
+                    /** Format: uuid */
+                    id: string;
+                    value: string;
+                }[];
+            }[];
+            /** @description every SKU, in option order */
+            items: components["schemas"]["Item"][];
             version: number;
             /** Format: date-time */
             created_at: string;
@@ -1741,14 +2706,16 @@ export interface components {
             /** Format: date */
             document_date: string;
             reason: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
                 direction: string;
             } | null;
             note: string | null;
             supplier: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
             } | null;
@@ -1812,12 +2779,14 @@ export interface components {
             id: string;
             line_no: number;
             item: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
             };
             unit: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
                 decimal_places: number;
             };
@@ -1827,13 +2796,15 @@ export interface components {
             qty_base: string;
             /** @description stock goes down here */
             from_location: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
             } | null;
             /** @description stock goes up here */
             to_location: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
             } | null;
@@ -1842,27 +2813,47 @@ export interface components {
         };
         StockBalance: {
             item: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
                 barcode: string | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "ARCHIVED";
+                /** @description variant product of this SKU; null = normal item */
+                product: {
+                    /** Format: uuid */
+                    id: string;
+                    code: string;
+                    name: string;
+                } | null;
+                options: {
+                    name: string;
+                    value: string;
+                }[];
             };
+            /** @description only with group_variants: matching SKUs of the product and their quantity at the location */
+            variant_group?: {
+                count: number;
+                qty: string;
+            } | null;
             /** @description the item's base unit */
             unit: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
                 decimal_places: number;
             };
             location: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
                 counts_as_available: boolean;
             };
             warehouse: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
             };
             qty: string;
@@ -1871,14 +2862,16 @@ export interface components {
         };
         StockSummary: {
             item: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
                 /** @enum {string} */
                 status: "ACTIVE" | "ARCHIVED";
             };
             unit: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
                 decimal_places: number;
             };
@@ -1894,7 +2887,8 @@ export interface components {
         };
         ItemStockOverview: {
             item: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 code: string;
                 name: string;
                 unit_name: string;
@@ -1927,7 +2921,7 @@ export interface components {
             reasons: {
                 /** @description series key: the reason id, `none` (no reason given) or `other` (the remaining reasons) */
                 key: string;
-                id: number | null;
+                id: string | null;
                 code: string | null;
                 name: string | null;
                 applies_to: ("STOCK_OUT" | "ADJUSTMENT") | null;
@@ -5523,6 +6517,3058 @@ export interface operations {
             };
         };
     };
+    getApiV1PlatformUsers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sort?: "created_at" | "last_login_at" | "display_name";
+                order?: "asc" | "desc";
+                filters?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformUserListItem"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    username?: string | null;
+                    email?: string | null;
+                    display_name: string;
+                    password: string;
+                    /** @default true */
+                    must_change_password?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformUserDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Username or email already exists — error.code: USERNAME_EXISTS | EMAIL_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USERNAME_EXISTS" | "EMAIL_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformUsersById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformUserDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description User not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1PlatformUsersById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    display_name?: string;
+                    username?: string | null;
+                    email?: string | null;
+                    /** @enum {string} */
+                    status?: "ACTIVE" | "DISABLED";
+                    must_change_password?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformUserDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description User not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Version conflict, duplicate username/email, or self-disable — error.code: VERSION_CONFLICT | USERNAME_EXISTS | EMAIL_EXISTS | CANNOT_MODIFY_SELF */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VERSION_CONFLICT" | "USERNAME_EXISTS" | "EMAIL_EXISTS" | "CANNOT_MODIFY_SELF";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    putApiV1PlatformUsersByIdPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    /** @default true */
+                    must_change_password?: boolean;
+                    /** @default true */
+                    revoke_sessions?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            updated: boolean;
+                            revoked_sessions: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description User not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformUsersByIdPasswordResetEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            queued: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description User not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Account has no e-mail or is disabled — error.code: EMAIL_NOT_SET | ACCOUNT_DEACTIVATED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "EMAIL_NOT_SET" | "ACCOUNT_DEACTIVATED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteApiV1PlatformUsersByIdSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            revoked: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description User not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteApiV1PlatformUsersByIdSessionsBySid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            revoked: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description User or session not found — error.code: USER_NOT_FOUND | SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND" | "SESSION_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformUsersByOwnerIdTeamMembers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                filters?: string;
+            };
+            header?: never;
+            path: {
+                ownerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamMember"][];
+                        meta: {
+                            page: number;
+                            limit: number;
+                            total: number;
+                            total_pages: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformUsersByOwnerIdTeamMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    username?: string | null;
+                    email?: string | null;
+                    display_name: string;
+                    employee_code?: string | null;
+                    role_id: number;
+                    password: string;
+                    /** @default true */
+                    must_change_password?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamMember"];
+                    };
+                };
+            };
+            /** @description Validation failed or role unusable — error.code: VALIDATION_FAILED | ROLE_NOT_FOUND | ROLE_INACTIVE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "ROLE_NOT_FOUND" | "ROLE_INACTIVE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Forbidden (not admin, seat quota full, or OWNER role) — error.code: PLATFORM_ADMIN_REQUIRED | QUOTA_EXCEEDED | ROLE_NOT_ASSIGNABLE */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "QUOTA_EXCEEDED" | "ROLE_NOT_ASSIGNABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Already used, or existing account — error.code: USERNAME_EXISTS | EMAIL_EXISTS | EMPLOYEE_CODE_EXISTS | ACCOUNT_EXISTS_LINK_REQUIRED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USERNAME_EXISTS" | "EMAIL_EXISTS" | "EMPLOYEE_CODE_EXISTS" | "ACCOUNT_EXISTS_LINK_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformUsersByOwnerIdTeamMembersExisting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    user_id: string;
+                    role_id: number;
+                    display_name: string;
+                    employee_code?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Added */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamMember"];
+                    };
+                };
+            };
+            /** @description Validation failed, adding owner itself, or role unusable — error.code: VALIDATION_FAILED | ROLE_NOT_FOUND | ROLE_INACTIVE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "ROLE_NOT_FOUND" | "ROLE_INACTIVE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Forbidden (not admin, seat quota full, or OWNER role) — error.code: PLATFORM_ADMIN_REQUIRED | QUOTA_EXCEEDED | ROLE_NOT_ASSIGNABLE */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "QUOTA_EXCEEDED" | "ROLE_NOT_ASSIGNABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Already a member, account disabled, or employee code used — error.code: MEMBER_EXISTS | ACCOUNT_DEACTIVATED | EMPLOYEE_CODE_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MEMBER_EXISTS" | "ACCOUNT_DEACTIVATED" | "EMPLOYEE_CODE_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformUsersByOwnerIdTeamMembersById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamMember"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1PlatformUsersByOwnerIdTeamMembersById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    username?: string | null;
+                    email?: string | null;
+                    display_name?: string;
+                    employee_code?: string | null;
+                    role_id?: number;
+                    /** @enum {string} */
+                    status?: "ACTIVE" | "DISABLED";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamMember"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Forbidden (not admin, owner member itself, seat quota full, or OWNER role) — error.code: PLATFORM_ADMIN_REQUIRED | CANNOT_MODIFY_SELF | QUOTA_EXCEEDED | ROLE_NOT_ASSIGNABLE */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "CANNOT_MODIFY_SELF" | "QUOTA_EXCEEDED" | "ROLE_NOT_ASSIGNABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Stale version, taken value or shared account — error.code: VERSION_CONFLICT | ACCOUNT_SHARED | USERNAME_EXISTS | EMAIL_EXISTS | EMPLOYEE_CODE_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VERSION_CONFLICT" | "ACCOUNT_SHARED" | "USERNAME_EXISTS" | "EMAIL_EXISTS" | "EMPLOYEE_CODE_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    putApiV1PlatformUsersByOwnerIdTeamMembersByIdPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    password: string;
+                    /** @default true */
+                    must_change_password?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamMember"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Forbidden (not admin or owner member itself) — error.code: PLATFORM_ADMIN_REQUIRED | CANNOT_MODIFY_SELF */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "CANNOT_MODIFY_SELF";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Shared account — error.code: ACCOUNT_SHARED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ACCOUNT_SHARED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformUsersByOwnerIdTeamRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamRole"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformUsersByOwnerIdTeamRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code?: string;
+                    name: string;
+                    permissions?: string[];
+                    /** @default true */
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamRole"];
+                    };
+                };
+            };
+            /** @description Validation failed, or unknown permission — error.code: VALIDATION_FAILED | UNKNOWN_PERMISSION */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "UNKNOWN_PERMISSION";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Name or code already used — error.code: ROLE_NAME_EXISTS | ROLE_CODE_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ROLE_NAME_EXISTS" | "ROLE_CODE_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformUsersByOwnerIdTeamRolesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamRole"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or role not found — error.code: USER_NOT_FOUND | ROLE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND" | "ROLE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteApiV1PlatformUsersByOwnerIdTeamRolesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: null;
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not admin or OWNER/system role cannot be deleted — error.code: PLATFORM_ADMIN_REQUIRED | CANNOT_MODIFY_OWNER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "CANNOT_MODIFY_OWNER";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or role not found — error.code: USER_NOT_FOUND | ROLE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND" | "ROLE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Assigned to members — error.code: ROLE_IN_USE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ROLE_IN_USE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1PlatformUsersByOwnerIdTeamRolesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    code?: string;
+                    name?: string;
+                    permissions?: string[];
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamRole"];
+                    };
+                };
+            };
+            /** @description Validation failed, or unknown permission — error.code: VALIDATION_FAILED | UNKNOWN_PERMISSION */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "UNKNOWN_PERMISSION";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not admin or OWNER role is fixed — error.code: PLATFORM_ADMIN_REQUIRED | CANNOT_MODIFY_OWNER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "CANNOT_MODIFY_OWNER";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or role not found — error.code: USER_NOT_FOUND | ROLE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND" | "ROLE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Stale version, or name/code used — error.code: VERSION_CONFLICT | ROLE_NAME_EXISTS | ROLE_CODE_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VERSION_CONFLICT" | "ROLE_NAME_EXISTS" | "ROLE_CODE_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformUsersByOwnerIdTeamUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ownerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["TeamUsage"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Owner or member not found — error.code: USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["Permission"][];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     getApiV1PlatformOrganizations: {
         parameters: {
             query?: {
@@ -5647,7 +9693,6 @@ export interface operations {
                 "application/json": {
                     name: string;
                     slug: string;
-                    db_name?: string;
                     /** @default klung */
                     product?: string;
                     plan_code: string;
@@ -5779,7 +9824,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Slug, database name, username or e-mail already used — error.code: ORGANIZATION_SLUG_EXISTS | DATABASE_NAME_TAKEN | USERNAME_EXISTS | EMAIL_EXISTS */
+            /** @description Slug, username or e-mail already used — error.code: ORGANIZATION_SLUG_EXISTS | USERNAME_EXISTS | EMAIL_EXISTS */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5794,7 +9839,7 @@ export interface operations {
                         };
                         error: {
                             /** @enum {string} */
-                            code: "ORGANIZATION_SLUG_EXISTS" | "DATABASE_NAME_TAKEN" | "USERNAME_EXISTS" | "EMAIL_EXISTS";
+                            code: "ORGANIZATION_SLUG_EXISTS" | "USERNAME_EXISTS" | "EMAIL_EXISTS";
                         } & {
                             [key: string]: unknown;
                         };
@@ -5954,6 +9999,7 @@ export interface operations {
                 "application/json": {
                     version: number;
                     name?: string;
+                    slug?: string;
                     /** @enum {string} */
                     status?: "ACTIVE" | "SUSPENDED" | "CLOSED";
                 };
@@ -6057,7 +10103,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Stale version — error.code: VERSION_CONFLICT */
+            /** @description Stale version, slug already used, or workspace already purged — error.code: VERSION_CONFLICT | ORGANIZATION_SLUG_EXISTS | WORKSPACE_PURGED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6072,7 +10118,474 @@ export interface operations {
                         };
                         error: {
                             /** @enum {string} */
-                            code: "VERSION_CONFLICT";
+                            code: "VERSION_CONFLICT" | "ORGANIZATION_SLUG_EXISTS" | "WORKSPACE_PURGED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformOrganizationsByIdTransferPreview: {
+        parameters: {
+            query: {
+                to_user_id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["OrganizationTransferPreview"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Organization or user not found — error.code: ORGANIZATION_NOT_FOUND | USER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ORGANIZATION_NOT_FOUND" | "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformOrganizationsByIdTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    /** Format: uuid */
+                    to_user_id: string;
+                    reason: string;
+                    /** @default false */
+                    ignore_workspace_limit?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformOrganization"];
+                    };
+                };
+            };
+            /** @description Validation failed, same owner, or recipient not active — error.code: VALIDATION_FAILED | USER_NOT_FOUND */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "USER_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Organization not found — error.code: ORGANIZATION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ORGANIZATION_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Stale version, invalid organization status, recipient missing active subscription, or recipient workspace quota reached — error.code: VERSION_CONFLICT | WORKSPACE_STATE_INVALID | SUBSCRIPTION_NOT_FOUND | WORKSPACE_LIMIT_REACHED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VERSION_CONFLICT" | "WORKSPACE_STATE_INVALID" | "SUBSCRIPTION_NOT_FOUND" | "WORKSPACE_LIMIT_REACHED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1PlatformOrganizationsByIdDatabasesByProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "ACTIVE" | "MAINTENANCE";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformOrganization"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Organization or database not found — error.code: ORGANIZATION_NOT_FOUND | RECORD_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ORGANIZATION_NOT_FOUND" | "RECORD_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Database purged or still provisioning — error.code: WORKSPACE_PURGED | WORKSPACE_STATE_INVALID */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "WORKSPACE_PURGED" | "WORKSPACE_STATE_INVALID";
                         } & {
                             [key: string]: unknown;
                         };
@@ -6582,9 +11095,1881 @@ export interface operations {
                         /** @constant */
                         status: true;
                         message?: string;
-                        data: {
+                        data: components["schemas"]["PlatformPlanCatalog"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
                             [key: string]: unknown;
                         };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    name: string;
+                    description?: string | null;
+                    /** @default 0 */
+                    sort_order?: number;
+                    entitlements?: {
+                        [key: string]: boolean | number | string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformPlanDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed or unknown feature — error.code: VALIDATION_FAILED | FEATURE_NOT_FOUND */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "FEATURE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan code already exists in this product — error.code: PLAN_CODE_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_CODE_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformPlansById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformPlanDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan not found — error.code: PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteApiV1PlatformPlansById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            deleted: boolean;
+                            id: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan not found — error.code: PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan is not DRAFT or is still referenced by subscriptions — error.code: PLAN_NOT_DRAFT | PLAN_IN_USE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_DRAFT" | "PLAN_IN_USE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1PlatformPlansById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    sort_order?: number;
+                    /** @enum {string} */
+                    status?: "ACTIVE" | "RETIRED";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformPlanDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan not found — error.code: PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid status transition — error.code: PLAN_STATUS_INVALID */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_STATUS_INVALID";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    putApiV1PlatformPlansByIdEntitlements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    entitlements: {
+                        [key: string]: boolean | number | string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformPlanDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed or unknown feature — error.code: VALIDATION_FAILED | FEATURE_NOT_FOUND */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "FEATURE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan not found — error.code: PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan is not DRAFT — error.code: PLAN_NOT_DRAFT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_DRAFT";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformPlansByIdVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformPlanDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan not found — error.code: PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformPlansByIdMigrateSubscriptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    to_plan_id: number;
+                    note: string;
+                    /** @default false */
+                    dry_run?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            moved: number;
+                            dry_run: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Plan not found — error.code: PLAN_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Target plan is not ACTIVE — error.code: PLAN_STATUS_INVALID */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLAN_STATUS_INVALID";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformFeatureListItem"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PlatformFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    name: string;
+                    description?: string | null;
+                    /** @enum {string} */
+                    value_type: "BOOLEAN" | "LIMIT" | "ENUM";
+                    allowed_values?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformFeatureDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Feature code already exists — error.code: FEATURE_CODE_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "FEATURE_CODE_EXISTS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformFeaturesByCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformFeatureDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Feature not found — error.code: FEATURE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "FEATURE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    deleteApiV1PlatformFeaturesByCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: {
+                            deleted: boolean;
+                            code: string;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Feature not found — error.code: FEATURE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "FEATURE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Still granted by a plan or used by an override — error.code: FEATURE_IN_USE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "FEATURE_IN_USE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1PlatformFeaturesByCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    description?: string | null;
+                    allowed_values?: string[];
+                    deprecated?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformFeatureDetail"];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Feature not found — error.code: FEATURE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "FEATURE_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformProvisioningJobs: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                filters?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["ProvisioningJobListItem"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
                     };
                 };
             };
@@ -6881,6 +13266,433 @@ export interface operations {
                         error: {
                             /** @enum {string} */
                             code: "PROVISIONING_NOT_RETRYABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformAuditLogs: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                filters?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformAuditLogItem"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformAuditLogsFacets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformAuditLogFacets"];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformSecurityEvents: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                filters?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformSecurityEventItem"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1PlatformEmailLogs: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                filters?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["PlatformEmailLogItem"][];
+                    };
+                };
+            };
+            /** @description Validation failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message: string;
+                        errors: {
+                            field: string;
+                            error: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not a platform administrator — error.code: PLATFORM_ADMIN_REQUIRED | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "PLATFORM_ADMIN_REQUIRED" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
                         } & {
                             [key: string]: unknown;
                         };
@@ -7538,7 +14350,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -7653,7 +14465,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -7793,7 +14605,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -8190,7 +15002,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -8330,7 +15142,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -8590,7 +15402,8 @@ export interface operations {
                 "application/json": {
                     code?: string | null;
                     name: string;
-                    unit_type_id: number;
+                    /** Format: uuid */
+                    unit_type_id: string;
                     /** @default 0 */
                     decimal_places?: number;
                     /** @default true */
@@ -8725,7 +15538,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -8840,7 +15653,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -8980,7 +15793,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -8990,7 +15803,8 @@ export interface operations {
                     version: number;
                     code?: string;
                     name?: string;
-                    unit_type_id?: number;
+                    /** Format: uuid */
+                    unit_type_id?: string;
                     decimal_places?: number;
                     is_active?: boolean;
                 };
@@ -9400,7 +16214,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -9540,7 +16354,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -9804,7 +16618,7 @@ export interface operations {
                 "application/json": {
                     code?: string | null;
                     name: string;
-                    parent_id?: number | null;
+                    parent_id?: string | null;
                     /** @default true */
                     is_active?: boolean;
                 };
@@ -9942,7 +16756,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -10082,7 +16896,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -10092,7 +16906,7 @@ export interface operations {
                     version: number;
                     code?: string;
                     name?: string;
-                    parent_id?: number | null;
+                    parent_id?: string | null;
                     is_active?: boolean;
                 };
             };
@@ -10349,7 +17163,7 @@ export interface operations {
                 "application/json": {
                     code?: string | null;
                     name: string;
-                    parent_id?: number | null;
+                    parent_id?: string | null;
                     /** @default true */
                     is_storable?: boolean;
                     /** @default true */
@@ -10491,7 +17305,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -10631,7 +17445,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -10641,7 +17455,7 @@ export interface operations {
                     version: number;
                     code?: string;
                     name?: string;
-                    parent_id?: number | null;
+                    parent_id?: string | null;
                     is_storable?: boolean;
                     counts_as_available?: boolean;
                     is_active?: boolean;
@@ -10929,8 +17743,9 @@ export interface operations {
                     barcode?: string | null;
                     name: string;
                     description?: string | null;
-                    item_group_id?: number | null;
-                    base_unit_id: number;
+                    item_group_id?: string | null;
+                    /** Format: uuid */
+                    base_unit_id: string;
                     min_stock?: number | string | null;
                     max_stock?: number | string | null;
                     /**
@@ -11077,7 +17892,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -11192,7 +18007,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -11204,8 +18019,9 @@ export interface operations {
                     barcode?: string | null;
                     name?: string;
                     description?: string | null;
-                    item_group_id?: number | null;
-                    base_unit_id?: number;
+                    item_group_id?: string | null;
+                    /** Format: uuid */
+                    base_unit_id?: string;
                     min_stock?: number | string | null;
                     max_stock?: number | string | null;
                     /** @enum {string} */
@@ -11372,7 +18188,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -11516,7 +18332,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -11596,6 +18412,626 @@ export interface operations {
                         error: {
                             /** @enum {string} */
                             code: "RECORD_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1ItemProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code?: string | null;
+                    name: string;
+                    description?: string | null;
+                    item_group_id?: string | null;
+                    /** Format: uuid */
+                    base_unit_id: string;
+                    /**
+                     * @default NONE
+                     * @enum {string}
+                     */
+                    tracking_type?: "NONE" | "LOT" | "SERIAL";
+                    /** @default {} */
+                    specs?: {
+                        [key: string]: string;
+                    };
+                    options: {
+                        name: string;
+                        values: string[];
+                    }[];
+                    variants: {
+                        values: string[];
+                        code?: string | null;
+                        barcode?: string | null;
+                        min_stock?: number | string | null;
+                        max_stock?: number | string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["ItemProduct"];
+                    };
+                };
+            };
+            /** @description Validation failed (error.field / error.reason / error.index), or a unit / group that does not exist — error.code: VALIDATION_FAILED | INVALID_REFERENCE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "INVALID_REFERENCE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Needs item.manage — error.code: INSUFFICIENT_PERMISSION | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "INSUFFICIENT_PERMISSION" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A unique value is already used (error.field), or stale version — error.code: DUPLICATE_VALUE | VERSION_CONFLICT | IDEMPOTENCY_IN_PROGRESS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "DUPLICATE_VALUE" | "VERSION_CONFLICT" | "IDEMPOTENCY_IN_PROGRESS";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    getApiV1ItemProductsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["ItemProduct"];
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Account, membership or role is inactive, the user must change their password first, the token has no usable organization, or (writes) the package has expired — error.code: ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED | NO_ORGANIZATION | TENANT_UNAVAILABLE | SUBSCRIPTION_EXPIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED" | "NO_ORGANIZATION" | "TENANT_UNAVAILABLE" | "SUBSCRIPTION_EXPIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found (error.entity) — error.code: RECORD_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "RECORD_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    patchApiV1ItemProductsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    name?: string;
+                    description?: string | null;
+                    item_group_id?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["ItemProduct"];
+                    };
+                };
+            };
+            /** @description Validation failed (error.field / error.reason / error.index), or a unit / group that does not exist — error.code: VALIDATION_FAILED | INVALID_REFERENCE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "INVALID_REFERENCE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Needs item.manage — error.code: INSUFFICIENT_PERMISSION | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "INSUFFICIENT_PERMISSION" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found (error.entity) — error.code: RECORD_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "RECORD_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A unique value is already used (error.field), or stale version — error.code: DUPLICATE_VALUE | VERSION_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "DUPLICATE_VALUE" | "VERSION_CONFLICT";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description The organization's database or license could not be reached — error.code: TENANT_UNAVAILABLE | LICENSE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "TENANT_UNAVAILABLE" | "LICENSE_UNAVAILABLE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    postApiV1ItemProductsByIdVariants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    variants: {
+                        values: string[];
+                        code?: string | null;
+                        barcode?: string | null;
+                        min_stock?: number | string | null;
+                        max_stock?: number | string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: true;
+                        message?: string;
+                        data: components["schemas"]["ItemProduct"];
+                    };
+                };
+            };
+            /** @description Validation failed (error.field / error.reason / error.index), or a unit / group that does not exist — error.code: VALIDATION_FAILED | INVALID_REFERENCE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "VALIDATION_FAILED" | "INVALID_REFERENCE";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Missing, invalid or expired access token — error.code: MISSING_TOKEN | INVALID_TOKEN | SESSION_REVOKED | SESSION_EXPIRED | USER_NOT_REGISTERED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "MISSING_TOKEN" | "INVALID_TOKEN" | "SESSION_REVOKED" | "SESSION_EXPIRED" | "USER_NOT_REGISTERED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Needs item.manage — error.code: INSUFFICIENT_PERMISSION | ACCOUNT_DEACTIVATED | PASSWORD_CHANGE_REQUIRED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "INSUFFICIENT_PERMISSION" | "ACCOUNT_DEACTIVATED" | "PASSWORD_CHANGE_REQUIRED";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Not found (error.entity) — error.code: RECORD_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "RECORD_NOT_FOUND";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description A unique value is already used (error.field), or stale version — error.code: DUPLICATE_VALUE | VERSION_CONFLICT | IDEMPOTENCY_IN_PROGRESS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: false;
+                        message?: string;
+                        meta?: {
+                            [key: string]: unknown;
+                        };
+                        error: {
+                            /** @enum {string} */
+                            code: "DUPLICATE_VALUE" | "VERSION_CONFLICT" | "IDEMPOTENCY_IN_PROGRESS";
                         } & {
                             [key: string]: unknown;
                         };
@@ -11760,9 +19196,9 @@ export interface operations {
                     movement_type: "OPENING" | "IN" | "OUT" | "TRANSFER" | "ADJUSTMENT";
                     /** Format: date */
                     document_date?: string;
-                    reason_id?: number | null;
+                    reason_id?: string | null;
                     note?: string | null;
-                    supplier_id?: number | null;
+                    supplier_id?: string | null;
                     source_text?: string | null;
                     recipient_user_id?: string | null;
                     recipient_name?: string | null;
@@ -11770,11 +19206,13 @@ export interface operations {
                     attachment_required?: boolean;
                     attachment_asset_ids?: string[];
                     lines?: {
-                        item_id: number;
-                        unit_id?: number;
+                        /** Format: uuid */
+                        item_id: string;
+                        /** Format: uuid */
+                        unit_id?: string;
                         qty: number | string;
-                        from_location_id?: number | null;
-                        to_location_id?: number | null;
+                        from_location_id?: string | null;
+                        to_location_id?: string | null;
                         unit_cost?: number | string | null;
                         note?: string | null;
                     }[];
@@ -12062,9 +19500,9 @@ export interface operations {
                     version: number;
                     /** Format: date */
                     document_date?: string;
-                    reason_id?: number | null;
+                    reason_id?: string | null;
                     note?: string | null;
-                    supplier_id?: number | null;
+                    supplier_id?: string | null;
                     source_text?: string | null;
                     recipient_user_id?: string | null;
                     recipient_name?: string | null;
@@ -12073,11 +19511,13 @@ export interface operations {
                     attachment_asset_ids?: string[];
                     remove_attachment_ids?: string[];
                     lines?: {
-                        item_id: number;
-                        unit_id?: number;
+                        /** Format: uuid */
+                        item_id: string;
+                        /** Format: uuid */
+                        unit_id?: string;
                         qty: number | string;
-                        from_location_id?: number | null;
-                        to_location_id?: number | null;
+                        from_location_id?: string | null;
+                        to_location_id?: string | null;
                         unit_cost?: number | string | null;
                         note?: string | null;
                     }[];
@@ -12974,7 +20414,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -13087,7 +20527,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };

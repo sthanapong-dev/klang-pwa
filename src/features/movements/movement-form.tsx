@@ -73,9 +73,9 @@ export function MovementForm({ kind }: { kind: Kind }) {
   const places = storable(locations.data).filter((p) => kind === "IN" || p.counts_as_available);
   const purposes = (reasons.data ?? []).filter((r) => r.applies_to === "STOCK_OUT" && r.is_active);
 
-  const [locationId, setLocationId] = useState<number | null>(() => Number(workspaceRecall(orgKey, `location.${kind}`)) || null);
+  const [locationId, setLocationId] = useState<string | null>(() => workspaceRecall(orgKey, `location.${kind}`));
   const location = places.find((p) => p.id === locationId) ?? (places.length === 1 ? places[0] : null);
-  const [reasonId, setReasonId] = useState<number | null>(null);
+  const [reasonId, setReasonId] = useState<string | null>(null);
   const selectedReason = purposes.find((r) => r.id === reasonId) ?? (purposes.length === 1 ? purposes[0] : null);
   const [party, setParty] = useState(""); // IN: source · OUT: recipient
   const [referenceNo, setReferenceNo] = useState("");
@@ -165,10 +165,10 @@ export function MovementForm({ kind }: { kind: Kind }) {
 
   // errors by line: INSUFFICIENT_STOCK shortages / MOVEMENT_INVALID lines
   const lineErrors = useMemo(() => {
-    const out: Record<number, string> = {};
+    const out: Record<string, string> = {};
     const err = submit.error;
     if (!isApiError(err)) return out;
-    const shortages = (err.detail?.shortages ?? []) as { item_id: number; available: string; required: string }[];
+    const shortages = (err.detail?.shortages ?? []) as { item_id: string; available: string; required: string }[];
     for (const s of shortages) out[s.item_id] = `คงเหลือ ${qty(s.available)} ต้องการ ${qty(s.required)}`;
     const invalid = (err.detail?.lines ?? []) as { line_no: number; reason: string; decimal_places?: number }[];
     for (const l of invalid) {
@@ -301,7 +301,7 @@ export function MovementForm({ kind }: { kind: Kind }) {
                     value={location ? String(location.id) : null}
                     onValueChange={(v) => {
                       touch();
-                      setLocationId(v ? Number(v) : null);
+                      setLocationId(v || null);
                     }}
                     disabled={locations.isPending || unknownOutcome}
                   >
@@ -337,7 +337,7 @@ export function MovementForm({ kind }: { kind: Kind }) {
                       value={selectedReason ? String(selectedReason.id) : null}
                       onValueChange={(v) => {
                         touch();
-                        setReasonId(v ? Number(v) : null);
+                        setReasonId(v || null);
                       }}
                       disabled={reasons.isPending || unknownOutcome}
                     >

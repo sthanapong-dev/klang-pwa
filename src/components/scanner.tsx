@@ -51,7 +51,11 @@ function getDetector(): Promise<Detector> {
   return detectorPromise;
 }
 
-export function Scanner({ onResult, onClose }: { onResult: (code: string) => void; onClose: () => void }) {
+export function Scanner({ onResult, onClose, onManualEntry }: {
+  onResult: (code: string) => void;
+  onClose: () => void;
+  onManualEntry?: () => void;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -101,6 +105,8 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
       try {
         detector = await getDetector();
       } catch {
+        if (stopped) return;
+        stream.getTracks().forEach((track) => track.stop());
         setError("โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");
         return;
       }
@@ -111,6 +117,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
         if (stopped || !video.current) return;
         try {
           const code = (await detector.detect(video.current))[0]?.rawValue?.trim();
+          if (stopped) return;
           if (code) {
             navigator.vibrate?.(60);
             onResult(code);
@@ -119,7 +126,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
         } catch {
           /* frame not ready */
         }
-        timer = window.setTimeout(tick, 200);
+        if (!stopped) timer = window.setTimeout(tick, 200);
       };
       void tick();
     })();
@@ -145,8 +152,8 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
         {!ready && !error && <p className="absolute inset-x-4 bottom-10 text-center text-sm text-white/80">กำลังเปิดกล้อง…</p>}
         {error && (
           <div className="safe-bottom absolute inset-x-4 bottom-6 space-y-3 rounded-xl bg-background/95 p-4 text-foreground shadow-lg">
-            <p className="text-sm font-medium text-destructive">{error}</p>
-            <div className="flex gap-2">
+            <p role="alert" className="text-sm font-medium text-destructive">{error}</p>
+            <div className="flex flex-col gap-2 min-[360px]:flex-row">
               <button
                 type="button"
                 onClick={() => setAttempt((a) => a + 1)}
@@ -156,7 +163,7 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
               </button>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={onManualEntry ?? onClose}
                 className="brand-action h-11 flex-1 rounded-(--control-radius) px-3 text-sm font-medium"
               >
                 พิมพ์รหัสแทน
@@ -165,6 +172,17 @@ export function Scanner({ onResult, onClose }: { onResult: (code: string) => voi
           </div>
         )}
       </div>
+      {!error && onManualEntry && (
+        <div className="safe-bottom flex justify-center px-4 pt-3">
+          <button
+            type="button"
+            onClick={onManualEntry}
+            className="min-h-11 rounded-(--control-radius) bg-card px-4 text-sm font-medium text-foreground"
+          >
+            พิมพ์รหัสสินค้า
+          </button>
+        </div>
+      )}
     </div>
   );
 }

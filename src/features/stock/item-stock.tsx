@@ -13,7 +13,7 @@ import { useItemBalances, useItemDetail } from "@/lib/queries";
 
 type ItemWithVariant = Item & { options?: Record<string, string> | null };
 
-export function ItemStock({ id }: { id: number }) {
+export function ItemStock({ id }: { id: string }) {
   const balances = useItemBalances(id);
   const detail = useItemDetail(id);
   const rows = balances.data ?? [];

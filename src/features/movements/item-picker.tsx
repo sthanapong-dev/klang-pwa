@@ -34,7 +34,7 @@ export function ItemPicker({ onPick, onClose, startScanning = false }: { onPick:
   const [scanning, setScanning] = useState(startScanning);
   const [lookingUp, setLookingUp] = useState(false);
   const [banner, setBanner] = useState<LookupBanner | null>(null);
-  const [selectedProduct, setSelectedProduct] = useState<{ id: number; name: string } | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<{ id: string; name: string } | null>(null);
 
   const groupedQuery = useItemSearch(deferred, !selectedProduct, { groupVariants: true });
   const variantsQuery = useItemSearch("", Boolean(selectedProduct), { productId: selectedProduct?.id ?? null });
