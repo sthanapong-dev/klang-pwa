@@ -1,0 +1,13 @@
+html {
+  --klung-font-sans: var(--font-prompt), ui-sans-serif, system-ui, sans-serif;
+  --klung-font-heading: var(--font-kanit), var(--klung-font-sans);
+  font-family: var(--klung-font-sans);
+}
+
+:where(.font-sans) {
+  font-family: var(--klung-font-sans);
+}
+
+:where(h1, h2, h3, h4, h5, h6, [role="heading"], .font-heading) {
+  font-family: var(--klung-font-heading);
+}

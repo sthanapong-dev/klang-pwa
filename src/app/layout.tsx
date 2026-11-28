@@ -1,9 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Thai } from "next/font/google";
+import { Kanit, Prompt } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+import "./typography.css";
 
-const sans = IBM_Plex_Sans_Thai({ variable: "--font-sans", subsets: ["thai", "latin"], weight: ["400", "500", "600", "700"] });
+const prompt = Prompt({
+  variable: "--font-prompt",
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const kanit = Kanit({
+  variable: "--font-kanit",
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: "Klung Stock",
@@ -25,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // browser extensions (password managers, translators…) add attributes to <html> / <body> before
     // hydration; only these two elements' own attributes are exempt, not their children
-    <html lang="th" suppressHydrationWarning className={`${sans.variable} h-full antialiased`}>
+    <html lang="th" suppressHydrationWarning className={`${prompt.variable} ${kanit.variable} h-full antialiased`}>
       <body className="min-h-full" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
