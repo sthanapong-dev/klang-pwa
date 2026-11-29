@@ -9,7 +9,9 @@ RUN bun install --frozen-lockfile
 FROM oven/bun:1.4.2 AS build
 WORKDIR /app
 ARG BACKEND_URL=http://klung-backend:8000
-ENV BACKEND_URL=$BACKEND_URL NEXT_TELEMETRY_DISABLED=1
+# klang-client origin for sign-in handoff; NEXT_PUBLIC_* is inlined at build time (.env* is not in the context)
+ARG NEXT_PUBLIC_CLIENT_URL=
+ENV BACKEND_URL=$BACKEND_URL NEXT_PUBLIC_CLIENT_URL=$NEXT_PUBLIC_CLIENT_URL NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN bun run build
