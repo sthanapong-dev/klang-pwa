@@ -1,26 +1,12 @@
-# Klung Stock (PWA) — production.
-# Joins the network of the klang-server-v1 prod stack and proxies /api/* to its `backend` service,
-# so start that stack first (docker compose --env-file .env.production -f docker-compose.prod.yml up -d).
-# docker-compose.yml stays the local/dev setup (network local-net, container klung-pwa).
-#
-#   cp .env.production.example .env.production   # then set the real URLs
-#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
-#
-# BACKEND_URL and NEXT_PUBLIC_* are baked in at build time: rebuild (--build) after changing them.
 name: klung-pwa-prod
 
 services:
   pwa:
-    build:
-      context: .
-      args:
-        BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
-        NEXT_PUBLIC_CLIENT_URL: ${NEXT_PUBLIC_CLIENT_URL:?set NEXT_PUBLIC_CLIENT_URL (the PWA signs in through klang-client)}
-    image: klung-pwa:prod
+    image: devfrankz/klung-pwa:${PWA_VERSION:?Please specify PWA_VERSION}
     container_name: klung-pwa-prod
     restart: unless-stopped
     ports:
-      - "${PWA_EX_PORT:-3102}:3002"
+      - "${PWA_EX_PORT:-3002}:3002"
     networks:
       - klung-prod
 
